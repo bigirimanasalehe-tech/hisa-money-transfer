@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HISA MONEY TRANSFER — Envoi & Ticket Client</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0A192F" />
+  <style>
+    :root {
+      --navy: #0A192F;
+      --navy-light: #0F2342;
+      --emerald: #00D67D;
+      --emerald-dark: #059669;
+      --cyan: #00A8E8;
+      --bg: #E6ECF2;
+      --surface: #F4F7FA;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    svg { display: block; flex-shrink: 0; }
+
+    #app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 18px 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+    }
+
+    .brand-badge svg { width: 28px; height: 28px; }
+
+    .brand-title { font-size: 15px; font-weight: 800; line-height: 1.05; }
+    .brand-title span { color: var(--emerald); }
+    .brand-sub { font-size: 9px; letter-spacing: 0.2em; color: #A5F3FC; font-weight: 700; margin-top: 2px; }
+
+    .agent-box { text-align: right; }
+    .agent-label { font-size: 9px; text-transform: uppercase; color: #CBD5E1; font-weight: 700; }
+    .agent-num { font-size: 12px; font-weight: 800; color: var(--emerald); }
+
+    .tabs {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--navy-light);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      background: transparent;
+      color: #CBD5E1;
+    }
+
+    .tab-btn.active {
+      background: var(--emerald);
+      color: var(--navy);
+    }
+
+    main {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    h1 { margin: 0; font-size: 16px; font-weight: 800; color: var(--navy); }
+    .subtitle { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+    .form-group { margin-top: 12px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .req { color: #E11D48; }
+    .opt { color: #94A3B8; font-weight: 400; }
+
+    input, select {
+      width: 100%;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--navy);
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--emerald-dark);
+      background: #fff;
+    }
+
+    .row-amount {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+
+    .total-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .total-box strong { font-size: 14px; color: var(--navy); }
+
+    .btn-primary {
+      margin-top: 14px;
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px;
+      background: var(--emerald);
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .history-head h2 { margin: 0; font-size: 14px; color: var(--navy); }
+    .btn-link-danger {
+      border: 0;
+      background: none;
+      color: #DC2626;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .history-item {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .history-item .title { font-size: 13px; font-weight: 800; color: var(--navy); }
+    .history-item .meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .history-item .amt { font-size: 13px; font-weight: 800; color: var(--emerald-dark); text-align: right; }
+    .badge-ok {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #047857;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      text-align: center;
+    }
+    footer .p1 { margin: 0; font-size: 11px; font-weight: 800; color: var(--navy); }
+    footer .p2 { margin: 2px 0 0; font-size: 10px; color: var(--muted); }
+
+    /* Modale Ticket */
+    #receipt-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(10, 25, 47, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    #receipt-modal.open { display: flex; }
+
+    .modal-wrap { width: 100%; max-width: 400px; }
+
+    .ticket {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .ticket-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px;
+      text-align: center;
+    }
+    .ticket-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .ticket-logo svg { width: 26px; height: 26px; }
+    .ticket-title { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: #E2E8F0; }
+    .ticket-status {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(0, 214, 125, 0.18);
+      border: 1px solid rgba(0, 214, 125, 0.45);
+      color: var(--emerald);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .ticket-body { padding: 16px; font-size: 12px; }
+    .section-sep { border-top: 1px dashed #CBD5E1; margin: 10px 0; }
+    .sec-label { font-size: 10px; font-weight: 800; color: #94A3B8; text-transform: uppercase; margin-bottom: 6px; }
+    .line { display: flex; justify-content: space-between; gap: 8px; margin: 5px 0; }
+    .line span:first-child { color: var(--muted); }
+    .line span:last-child { font-weight: 700; color: var(--navy); text-align: right; }
+    .line .agent-green { color: var(--emerald-dark); font-weight: 800; }
+
+    .total-line {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total-line strong { font-size: 13px; color: var(--navy); }
+    .total-line span { font-size: 16px; font-weight: 800; color: var(--emerald-dark); }
+
+    .ticket-foot {
+      background: #F8FAFC;
+      border-top: 1px dashed #CBD5E1;
+      padding: 12px 16px;
+      text-align: center;
+    }
+    .ticket-foot .f1 { margin: 0; font-size: 11px; font-weight: 700; color: var(--navy); }
+    .ticket-foot .f2 { margin: 3px 0 0; font-size: 11px; font-weight: 800; color: var(--emerald-dark); }
+
+    .actions-box {
+      margin-top: 10px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .act-btn, .act-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: 11px;
+      border: 0;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      text-align: center;
+    }
+    .act-btn svg, .act-link svg { width: 16px; height: 16px; }
+
+    .btn-wa { background: var(--emerald); color: var(--navy); }
+    .btn-copy { background: var(--navy); color: #fff; }
+    .btn-wa-web { background: #E0F2FE; color: #0369A1; }
+    .btn-capture { background: #FEF3C7; color: #92400E; }
+    .btn-share-img { grid-column: span 2; background: var(--cyan); color: #fff; }
+    .btn-soft { background: #F1F5F9; color: var(--navy); }
+    .btn-close { grid-column: span 2; background: #fff; border: 1px solid #CBD5E1; color: #334155; }
+
+    /* Mode Ticket Seul (Capture) */
+    #capture-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #E6ECF2;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    body.capture-mode #app-shell,
+    body.capture-mode #receipt-modal,
+    body.capture-mode #toast { display: none !important; }
+    body.capture-mode #capture-overlay { display: flex; }
+
+    .capture-bar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+    }
+    .capture-bar button {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--navy);
+      color: #fff;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: var(--navy);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      max-width: 92vw;
+      text-align: center;
+    }
+    #toast.show { opacity: 1; }
+
+    .hidden { display: none !important; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #receipt-printable, #receipt-printable * { visibility: visible !important; }
+      #receipt-printable {
+        position: fixed !important;
+        left: 0; top: 0; width: 100%; max-width: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <header>
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge">
+            <svg viewBox="0 0 64 64" fill="none">
+              <path d="M16 12v40" stroke="#00A8E8" stroke-width="8" stroke-linecap="round"/>
+              <path d="M48 12v40" stroke="#00D67D" stroke-width="8" stroke-linecap="round"/>
+              <path d="M44 26H22l6-6" stroke="#00D67D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M20 38h22l-6 6" stroke="#00A8E8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">HISA <span>MONEY</span></div>
+            <div class="brand-sub">TRANSFER</div>
+          </div>
+        </div>
+        <div class="agent-box">
+          <div class="agent-label">Agent</div>
+          <div class="agent-num">0961 929 924</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button id="tab-send-btn" type="button" class="tab-btn active">Envoyer</button>
+        <button id="tab-history-btn" type="button" class="tab-btn">Historique (<span id="history-tab-count">0</span>)</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="view-send" class="card">
+        <h1>Nouvel envoi d'argent</h1>
+        <p class="subtitle">Remplissez les infos pour generer le ticket client.</p>
+
+        <form id="send-form">
+          <div class="form-group">
+            <label for="sender-name">Nom complet de l'expediteur <span class="req">*</span></label>
+            <input id="sender-name" type="text" required placeholder="Ex: Patrick Hakizimana" />
+          </div>
+          <div class="form-group">
+            <label for="sender-location">Lieu / Ville de l'expediteur <span class="req">*</span></label>
+            <input id="sender-location" type="text" required placeholder="Ex: Fungurume, Lubumbashi..." />
+          </div>
+          <div class="form-group">
+            <label for="recipient-name">Nom complet du beneficiaire <span class="req">*</span></label>
+            <input id="recipient-name" type="text" required placeholder="Ex: Jean-Claude Ndayishimiye" />
+          </div>
+          <div class="form-group">
+            <label for="recipient-phone">Telephone du beneficiaire <span class="req">*</span></label>
+            <input id="recipient-phone" type="tel" required placeholder="Ex: +257 79 00 00 00" />
+          </div>
+          <div class="form-group row-amount">
+            <div>
+              <label for="amount">Montant <span class="req">*</span></label>
+              <input id="amount" type="number" min="1" step="any" required placeholder="50000" />
+            </div>
+            <div>
+              <label for="currency">Devise</label>
+              <select id="currency">
+                <option value="CDF">CDF</option>
+                <option value="USD">USD</option>
+                <option value="BIF">BIF</option>
+                <option value="EUR">EUR</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="fees">Frais <span class="opt">(optionnel)</span></label>
+            <input id="fees" type="number" min="0" step="any" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label for="note">Motif / Note <span class="opt">(optionnel)</span></label>
+            <input id="note" type="text" maxlength="80" placeholder="Ex: Paiement facture, famille..." />
+          </div>
+
+          <div class="total-box">
+            <span>Total paye par le client</span>
+            <strong id="live-total">0 CDF</strong>
+          </div>
+
+          <button type="submit" class="btn-primary">Valider et generer le ticket</button>
+        </form>
+      </section>
+
+      <section id="view-history" class="hidden">
+        <div class="history-head">
+          <h2>Tickets enregistres</h2>
+          <button id="clear-history-btn" type="button" class="btn-link-danger">Effacer tout</button>
+        </div>
+        <div id="history-list"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p class="p1">UFISE IC'UBAZA : [+257] 68 84 86 62</p>
+      <p class="p2">Merci pour votre confiance / Murakoze kwizera</p>
+    </footer>
+  </div>
+
+  <div id="receipt-modal">
+    <div class="modal-wrap">
+      <div id="receipt-printable" class="ticket">
+        <div class="ticket-head">
+          <div class="ticket-logo">
+            <svg viewBox="0 0 64 64" fill="none">
+              <path d="M16 12v40" stroke="#00A8E8" stroke-width="8" stroke-linecap="round"/>
+              <path d="M48 12v40" stroke="#00D67D" stroke-width="8" stroke-linecap="round"/>
+              <path d="M44 26H22l6-6" stroke="#00D67D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M20 38h22l-6 6" stroke="#00A8E8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span style="font-weight:800;font-size:14px;">HISA <span style="color:#00D67D;">MONEY</span></span>
+          </div>
+          <div class="ticket-title">RECU DE TRANSFERT</div>
+          <div class="ticket-status">CONFIRME</div>
+        </div>
+
+        <div class="ticket-body">
+          <div class="line"><span>N° de transaction</span><span id="r-id">-</span></div>
+          <div class="line"><span>Date et heure</span><span id="r-date">-</span></div>
+          <div class="line"><span>Numero Agent</span><span class="agent-green">0961 929 924</span></div>
+          <div class="line"><span>Expediteur</span><span id="r-sender">-</span></div>
+          <div class="line"><span>Lieu de l'expediteur</span><span id="r-sender-location">-</span></div>
+
+          <div class="section-sep"></div>
+          <div class="sec-label">Beneficiaire</div>
+          <div class="line"><span>Nom</span><span id="r-name">-</span></div>
+          <div class="line"><span>Telephone</span><span id="r-phone">-</span></div>
+          <div id="r-note-row" class="line hidden"><span>Motif</span><span id="r-note">-</span></div>
+
+          <div class="section-sep"></div>
+          <div class="line"><span>Montant envoye</span><span id="r-amount">-</span></div>
+          <div class="line"><span>Frais</span><span id="r-fees">-</span></div>
+          <div class="total-line"><strong>TOTAL PAYE</strong><span id="r-total">-</span></div>
+        </div>
+
+        <div class="ticket-foot">
+          <p class="f1">Merci pour votre confiance / Murakoze kwizera</p>
+          <p class="f2">UFISE IC'UBAZA : [+257] 68 84 86 62</p>
+        </div>
+      </div>
+
+      <div class="actions-box">
+        <a id="whatsappAppLink" href="whatsapp://send" class="act-link btn-wa">WhatsApp (App)</a>
+        <button id="btn-copy" type="button" class="act-btn btn-copy">Copier le recu</button>
+        <a id="whatsappWebLink" href="https://api.whatsapp.com/send" target="_blank" rel="noopener noreferrer" class="act-link btn-wa-web">WhatsApp Web</a>
+        <button id="btn-capture-mode" type="button" class="act-btn btn-capture">Ticket Seul</button>
+        <button id="btn-share-image" type="button" class="act-btn btn-share-img">Partager l'image (Mobile)</button>
+        <button id="btn-png" type="button" class="act-btn btn-soft">Telecharger (PNG)</button>
+        <button id="btn-print" type="button" class="act-btn btn-soft">Imprimer</button>
+        <button id="btn-new-transfer" type="button" class="act-btn btn-close">Nouveau transfert</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="capture-overlay">
+    <div class="capture-bar">
+      <button id="btn-exit-capture" type="button">Quitter</button>
+    </div>
+    <div id="capture-slot" style="width:100%;max-width:390px;"></div>
+  </div>
+
+  <div id="toast">Copie !</div>
+
+  <script>
+    const STORAGE_KEY = 'hisa_money_tickets_v1';
+    const AGENT_NUMBER = '0961 929 924';
+    const SUPPORT_LINE = "UFISE IC'UBAZA : [+257] 68 84 86 62";
+
+    let tickets = loadTickets();
+    let currentTicket = null;
+
+    function loadTickets() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+    function saveTickets() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets)); } catch {}
+    }
+    function parseAmount(v) {
+      const n = parseFloat(String(v || '').replace(/\s+/g, '').replace(',', '.'));
+      return Number.isNaN(n) ? 0 : Math.max(0, n);
+    }
+    function formatNum(v) {
+      const parts = String(Number(v) || 0).split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return parts.join(',');
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+    }
+    function updateLiveTotal() {
+      const total = parseAmount(document.getElementById('amount').value) + parseAmount(document.getElementById('fees').value);
+      const curr = document.getElementById('currency').value || 'CDF';
+      document.getElementById('live-total').textContent = `${formatNum(total)} ${curr}`;
+    }
+    function switchTab(tab) {
+      const isSend = tab === 'send';
+      document.getElementById('view-send').classList.toggle('hidden', !isSend);
+      document.getElementById('view-history').classList.toggle('hidden', isSend);
+      document.getElementById('tab-send-btn').classList.toggle('active', isSend);
+      document.getElementById('tab-history-btn').classList.toggle('active', !isSend);
+    }
+    function generateRef() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let s = '';
+      for (let i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      return 'HISA-' + s;
+    }
+    function formatDateTime(d) {
+      const p = (n) => String(n).padStart(2, '0');
+      return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} a ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    function buildReceiptText(t) {
+      const lines = [
+        '*HISA MONEY TRANSFER - RECU DE TRANSFERT*',
+        'Statut : *CONFIRME*',
+        '--------------------',
+        `N° Transaction : *${t.id}*`,
+        `Date : ${t.date}`,
+        `Numero Agent : *${AGENT_NUMBER}*`,
+        `Expediteur : *${t.sender}*`,
+        `Lieu : *${t.senderLocation}*`,
+        '--------------------',
+        `Beneficiaire : *${t.name}*`,
+        `Telephone : ${t.phone}`,
+      ];
+      if (t.note) lines.push(`Motif : ${t.note}`);
+      lines.push(
+        '--------------------',
+        `Montant envoye : ${formatNum(t.amount)} ${t.currency}`,
+        `Frais : ${formatNum(t.fees)} ${t.currency}`,
+        `*TOTAL PAYE : ${formatNum(t.total)} ${t.currency}*`,
+        '--------------------',
+        'Merci pour votre confiance / Murakoze kwizera',
+        SUPPORT_LINE
+      );
+      return lines.join('\n');
+    }
+    function showReceipt(t) {
+      currentTicket = t;
+      document.getElementById('r-id').textContent = t.id;
+      document.getElementById('r-date').textContent = t.date;
+      document.getElementById('r-sender').textContent = t.sender;
+      document.getElementById('r-sender-location').textContent = t.senderLocation;
+      document.getElementById('r-name').textContent = t.name;
+      document.getElementById('r-phone').textContent = t.phone;
+      document.getElementById('r-amount').textContent = `${formatNum(t.amount)} ${t.currency}`;
+      document.getElementById('r-fees').textContent = `${formatNum(t.fees)} ${t.currency}`;
+      document.getElementById('r-total').textContent = `${formatNum(t.total)} ${t.currency}`;
+
+      const noteRow = document.getElementById('r-note-row');
+      if (t.note) {
+        document.getElementById('r-note').textContent = t.note;
+        noteRow.classList.remove('hidden');
+      } else {
+        noteRow.classList.add('hidden');
+      }
+
+      const encoded = encodeURIComponent(buildReceiptText(t));
+      document.getElementById('whatsappAppLink').href = `whatsapp://send?text=${encoded}`;
+      document.getElementById('whatsappWebLink').href = `https://api.whatsapp.com/send?text=${encoded}`;
+      document.getElementById('receipt-modal').classList.add('open');
+    }
+    function renderHistory() {
+      document.getElementById('history-tab-count').textContent = tickets.length;
+      const list = document.getElementById('history-list');
+      if (!tickets.length) {
+        list.innerHTML = '<div class="card" style="text-align:center;color:#64748B;font-size:12px;">Aucun ticket enregistre</div>';
+        return;
+      }
+      list.innerHTML = tickets.map((t, i) => `
+        <button type="button" class="history-item" onclick="showReceipt(tickets[${i}])">
+          <div>
+            <div class="title">${t.sender} -> ${t.name}</div>
+            <div class="meta">${t.senderLocation} • ${t.id} • ${t.date}</div>
+          </div>
+          <div>
+            <div class="amt">${formatNum(t.total)} ${t.currency}</div>
+            <div class="badge-ok">CONFIRME</div>
+          </div>
+        </button>
+      `).join('');
+    }
+    function createTicketCanvas(t) {
+      const w = 760, h = t.note ? 1000 : 950;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#0A192F'; ctx.fillRect(0, 0, w, 190);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 38px Arial';
+      ctx.fillText('HISA MONEY TRANSFER', w / 2, 74);
+      ctx.fillStyle = '#00D67D'; ctx.font = '800 22px Arial';
+      ctx.fillText('RECU DE TRANSFERT - CONFIRME', w / 2, 132);
+
+      let y = 250;
+      const row = (k, v, col = '#0A192F') => {
+        ctx.textAlign = 'left'; ctx.fillStyle = '#64748B'; ctx.font = '600 22px Arial'; ctx.fillText(k, 52, y);
+        ctx.textAlign = 'right'; ctx.fillStyle = col; ctx.font = '800 22px Arial'; ctx.fillText(v, w - 52, y);
+        y += 46;
+      };
+      row('N° transaction', t.id);
+      row('Date', t.date);
+      row('Numero Agent', AGENT_NUMBER, '#059669');
+      row('Expediteur', t.sender);
+      row('Lieu', t.senderLocation);
+      row('Beneficiaire', t.name);
+      row('Telephone', t.phone);
+      if (t.note) row('Motif', t.note.slice(0, 32));
+      row('Montant', `${formatNum(t.amount)} ${t.currency}`);
+      row('Frais', `${formatNum(t.fees)} ${t.currency}`);
+      row('TOTAL PAYE', `${formatNum(t.total)} ${t.currency}`, '#059669');
+
+      ctx.textAlign = 'center'; ctx.fillStyle = '#0A192F'; ctx.font = '700 20px Arial';
+      ctx.fillText('Merci pour votre confiance / Murakoze kwizera', w / 2, h - 72);
+      ctx.fillStyle = '#059669'; ctx.font = '800 22px Arial';
+      ctx.fillText(SUPPORT_LINE, w / 2, h - 36);
+      return c;
+    }
+
+    ['amount', 'fees', 'currency'].forEach((id) => document.getElementById(id).addEventListener('input', updateLiveTotal));
+    document.getElementById('tab-send-btn').addEventListener('click', () => switchTab('send'));
+    document.getElementById('tab-history-btn').addEventListener('click', () => switchTab('history'));
+    document.getElementById('clear-history-btn').addEventListener('click', () => {
+      tickets = []; saveTickets(); renderHistory(); showToast('Historique efface');
+    });
+    document.getElementById('send-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amount = parseAmount(document.getElementById('amount').value);
+      const fees = parseAmount(document.getElementById('fees').value);
+      const t = {
+        id: generateRef(),
+        date: formatDateTime(new Date()),
+        sender: document.getElementById('sender-name').value.trim(),
+        senderLocation: document.getElementById('sender-location').value.trim(),
+        name: document.getElementById('recipient-name').value.trim(),
+        phone: document.getElementById('recipient-phone').value.trim(),
+        amount, fees, total: amount + fees,
+        currency: document.getElementById('currency').value,
+        note: document.getElementById('note').value.trim()
+      };
+      tickets.unshift(t); saveTickets(); renderHistory(); showReceipt(t);
+    });
+
+    document.getElementById('whatsappAppLink').addEventListener('click', () => {
+      if (currentTicket) { copyText(buildReceiptText(currentTicket)); showToast('Texte copie + ouverture WhatsApp'); }
+    });
+    document.getElementById('whatsappWebLink').addEventListener('click', () => {
+      if (currentTicket) { copyText(buildReceiptText(currentTicket)); showToast('Texte copie + ouverture WhatsApp Web'); }
+    });
+    document.getElementById('btn-copy').addEventListener('click', () => {
+      if (currentTicket) { copyText(buildReceiptText(currentTicket)); showToast('Recu copie !'); }
+    });
+    document.getElementById('btn-capture-mode').addEventListener('click', () => {
+      const slot = document.getElementById('capture-slot');
+      slot.innerHTML = '';
+      slot.appendChild(document.getElementById('receipt-printable').cloneNode(true));
+      document.body.classList.add('capture-mode');
+    });
+    document.getElementById('btn-exit-capture').addEventListener('click', () => {
+      document.body.classList.remove('capture-mode');
+    });
+    document.getElementById('btn-png').addEventListener('click', () => {
+      if (!currentTicket) return;
+      const c = createTicketCanvas(currentTicket);
+      const a = document.createElement('a');
+      a.download = `${currentTicket.id}.png`;
+      a.href = c.toDataURL('image/png');
+      a.click();
+      showToast('PNG telecharge !');
+    });
+    document.getElementById('btn-share-image').addEventListener('click', () => {
+      if (!currentTicket) return;
+      const c = createTicketCanvas(currentTicket);
+      c.toBlob(async (blob) => {
+        if (!blob) return showToast('Erreur image');
+        const file = new File([blob], `${currentTicket.id}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: currentTicket.id }); } catch {}
+        } else {
+          const a = document.createElement('a');
+          a.download = `${currentTicket.id}.png`;
+          a.href = c.toDataURL('image/png');
+          a.click();
+          showToast('Partage direct non supporte : PNG telecharge');
+        }
+      }, 'image/png');
+    });
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    document.getElementById('btn-new-transfer').addEventListener('click', () => {
+      document.getElementById('receipt-modal').classList.remove('open');
+      document.getElementById('send-form').reset();
+      updateLiveTotal();
+      switchTab('send');
+    });
+
+    updateLiveTotal();
+    renderHistory();
+  </script>
+</body>
+</html>
