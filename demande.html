@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demande de Transaction – HISA MONEY TRANSFER</title>
+  <meta name="theme-color" content="#0A192F" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --navy: #0A192F;
+      --navy-light: #112240;
+      --emerald: #00D67D;
+      --emerald-dark: #00b368;
+      --bg: #F4F6F9;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #CBD5E1;
+      --white: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--navy-light); color: var(--emerald);
+      font-weight: 800; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(0,214,125,0.4);
+    }
+    .brand h1 { font-size: 16px; letter-spacing: 0.4px; }
+    .brand span { color: var(--emerald); }
+    .brand p { font-size: 11px; color: #94A3B8; }
+
+    .badge-client {
+      background: rgba(0, 214, 125, 0.15);
+      color: var(--emerald);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 480px;
+      margin: 16px auto;
+      padding: 0 12px 24px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(10,25,47,0.06);
+    }
+
+    .card h2 { font-size: 18px; color: var(--navy); margin-bottom: 4px; }
+    .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
+    .req { color: #E11D48; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #FAFAFA;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--emerald);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(0,214,125,0.15);
+    }
+
+    .row { display: flex; gap: 10px; }
+    .row > div:first-child { flex: 2; }
+    .row > div:last-child { flex: 1; }
+
+    .notice {
+      background: #FEF3C7;
+      border-left: 4px solid #F59E0B;
+      color: #92400E;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+
+    .btn-wa { background: var(--emerald); color: var(--navy); margin-bottom: 10px; }
+    .btn-wa:hover { background: var(--emerald-dark); }
+
+    .btn-copy { background: var(--navy); color: var(--white); font-size: 14px; }
+    .btn-copy:hover { opacity: 0.92; }
+
+    .toast {
+      display: none;
+      margin-top: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--emerald-dark);
+    }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--white);
+      border-top: 1px solid #E2E8F0;
+    }
+    footer strong { color: var(--navy); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-badge">H</div>
+      <div>
+        <h1>HISA <span>MONEY</span></h1>
+        <p>TRANSFER</p>
+      </div>
+    </div>
+    <div class="badge-client">ESPACE CLIENT</div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Demande de transaction</h2>
+      <p class="subtitle">Remplissez vos informations pour envoyer votre demande à un agent.</p>
+
+      <div class="notice">
+        <strong>Important :</strong> Ne saisissez jamais de code PIN ou mot de passe. Votre demande sera confirmée par un agent avant l'émission du ticket officiel.
+      </div>
+
+      <form id="demandeForm">
+        <div class="form-group">
+          <label for="typeOp">Type d'opération <span class="req">*</span></label>
+          <select id="typeOp" required>
+            <option value="Envoi d'argent">Envoi d'argent</option>
+            <option value="Retrait / Encaissement">Retrait / Encaissement</option>
+            <option value="Dépôt / Recharge">Dépôt / Recharge</option>
+            <option value="Change / Conversion">Change / Conversion</option>
+            <option value="Suivi / Réclamation">Suivi / Réclamation</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="clientNom">Votre nom complet <span class="req">*</span></label>
+          <input type="text" id="clientNom" placeholder="Ex: Patrick Hakizimana" required />
+        </div>
+
+        <div class="form-group">
+          <label for="clientTel">Votre numéro de téléphone <span class="req">*</span></label>
+          <input type="tel" id="clientTel" placeholder="Ex: +243 961 000 000" required />
+        </div>
+
+        <div class="form-group">
+          <label for="ville">Ville / Lieu <span class="req">*</span></label>
+          <input type="text" id="ville" placeholder="Ex: Fungurume, Lubumbashi..." required />
+        </div>
+
+        <div class="form-group" id="benefGroup">
+          <label for="benefNom">Nom & téléphone du bénéficiaire</label>
+          <input type="text" id="benefNom" placeholder="Ex: Jean-Claude (+257 79 00 00 00)" />
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="montant">Montant <span class="req">*</span></label>
+            <input type="number" id="montant" min="1" step="any" placeholder="50000" required />
+          </div>
+          <div class="form-group">
+            <label for="devise">Devise</label>
+            <select id="devise">
+              <option value="CDF">CDF</option>
+              <option value="USD">USD</option>
+              <option value="BIF">BIF</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="note">Motif / Référence (optionnel)</label>
+          <textarea id="note" rows="2" placeholder="Ex: Paiement facture, famille, numéro de reçu..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-wa">
+          Envoyer la demande sur WhatsApp
+        </button>
+
+        <button type="button" id="copyBtn" class="btn btn-copy">
+          Copier le résumé du message
+        </button>
+
+        <div id="toast" class="toast">✅ Résumé copié dans le presse-papiers !</div>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <div><strong>UFISE IC'UBAZA : [+257] 68 84 86 62</strong></div>
+    <div>Merci pour votre confiance / Murakoze kwizera</div>
+  </footer>
+
+  <script>
+    // Numéro WhatsApp qui recevra les demandes (format international sans "+" ni espaces)
+    const WHATSAPP_NUMBER = "25768848662";
+
+    const form = document.getElementById("demandeForm");
+    const copyBtn = document.getElementById("copyBtn");
+    const toast = document.getElementById("toast");
+
+    function buildMessage() {
+      const typeOp = document.getElementById("typeOp").value;
+      const clientNom = document.getElementById("clientNom").value.trim();
+      const clientTel = document.getElementById("clientTel").value.trim();
+      const ville = document.getElementById("ville").value.trim();
+      const benefNom = document.getElementById("benefNom").value.trim();
+      const montant = document.getElementById("montant").value.trim();
+      const devise = document.getElementById("devise").value;
+      const note = document.getElementById("note").value.trim();
+      const dateStr = new Date().toLocaleString("fr-FR");
+
+      let msg = `📌 *NOUVELLE DEMANDE – HISA MONEY TRANSFER*\n`;
+      msg += `📅 Date : ${dateStr}\n`;
+      msg += `🔄 Opération : *${typeOp}*\n`;
+      msg += `👤 Client : ${clientNom}\n`;
+      msg += `📞 Téléphone : ${clientTel}\n`;
+      msg += `📍 Ville : ${ville}\n`;
+      if (benefNom) msg += `🎯 Bénéficiaire : ${benefNom}\n`;
+      msg += `💰 Montant : *${montant} ${devise}*\n`;
+      if (note) msg += `📝 Note : ${note}\n`;
+      msg += `\n_Merci de confirmer la disponibilité et les frais._`;
+      return msg;
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const text = encodeURIComponent(buildMessage());
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
+    });
+
+    copyBtn.addEventListener("click", function () {
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      navigator.clipboard.writeText(buildMessage()).then(() => {
+        toast.style.display = "block";
+        setTimeout(() => { toast.style.display = "none"; }, 2500);
+      });
+    });
+  </script>
+</body>
+</html>
