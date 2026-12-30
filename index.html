@@ -85,9 +85,34 @@
     .brand-title span { color: var(--emerald); }
     .brand-sub { font-size: 9px; letter-spacing: 0.2em; color: #A5F3FC; font-weight: 700; margin-top: 2px; }
 
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
     .agent-box { text-align: right; }
     .agent-label { font-size: 9px; text-transform: uppercase; color: #CBD5E1; font-weight: 700; }
     .agent-num { font-size: 12px; font-weight: 800; color: var(--emerald); }
+
+    .client-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 214, 125, 0.16);
+      color: var(--emerald);
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: none;
+      border: 1px solid rgba(0, 214, 125, 0.45);
+      white-space: nowrap;
+    }
+    .client-link:hover {
+      background: var(--emerald);
+      color: var(--navy);
+    }
 
     .tabs {
       margin-top: 12px;
@@ -441,9 +466,12 @@
             <div class="brand-sub">TRANSFER</div>
           </div>
         </div>
-        <div class="agent-box">
-          <div class="agent-label">Agent</div>
-          <div class="agent-num">0961 929 924</div>
+        <div class="header-right">
+          <div class="agent-box">
+            <div class="agent-label">Agent</div>
+            <div class="agent-num">0961 929 924</div>
+          </div>
+          <a class="client-link" href="demande.html">Espace client</a>
         </div>
       </div>
 
